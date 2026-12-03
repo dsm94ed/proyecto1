@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Yura Snacks — Control MVP v1</title>
+  <style>
+    :root {
+      --olive-dark: #4A5D23;
+      --olive-main: #5C722D;
+      --olive-soft: #EBF0E1;
+      --sand-bg: #F5F1E8;
+      --sand-card: #EDE6D6;
+      --sand-border: #DDD3BD;
+      --white: #FFFFFF;
+      --text-dark: #2C3022;
+      --text-muted: #666B5A;
+      --warn-bg: #FEF3C7;
+      --warn-text: #92400E;
+      --danger-bg: #FEE2E2;
+      --danger-text: #991B1B;
+      --ok-bg: #DCFCE7;
+      --ok-text: #166534;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --font-round: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-round);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--sand-bg);
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--sand-bg);
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Header compacto */
+    header {
+      background-color: var(--olive-dark);
+      color: var(--white);
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 10px rgba(74, 93, 35, 0.18);
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: 0.74rem;
+      opacity: 0.88;
+      margin-top: 1px;
+    }
+
+    .btn-backup {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-pill);
+      padding: 6px 11px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-backup:active {
+      transform: scale(0.97);
+    }
+
+    /* KPIs en 2 columnas compactas */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--olive-dark);
+      margin-top: 2px;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* Pestañas principales (3 vistas sin scroll largo) */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--sand-card);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--sand-border);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dark);
+      padding: 8px 6px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--olive-dark);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(74, 93, 35, 0.25);
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    /* Tarjetas y formularios */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--olive-dark);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .form-row .form-group {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--sand-border);
+      background: var(--sand-bg);
+      color: var(--text-dark);
+      font-size: 0.86rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--olive-main);
+      background: var(--white);
+    }
+
+    .price-preview {
+      background: var(--olive-soft);
+      color: var(--olive-dark);
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--olive-dark);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 11px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      background: var(--olive-main);
+      transform: scale(0.99);
+    }
+
+    /* Listas compactas con scroll interno controlado */
+    .list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .item-row {
+      background: var(--sand-bg);
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .item-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .item-meta {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      border: none;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); cursor: pointer; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--sand-border);
+      background: var(--sand-bg);
+      color: var(--text-dark);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--olive-main);
+      color: var(--white);
+      border-color: var(--olive-main);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-dark);
+      color: var(--white);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .empty-msg {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 14px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Encabezado sin login -->
+    <header>
+      <div class="brand">
+        <h1>Yura Snacks • MVP v1</h1>
+        <p>Lotes, vencimientos y cobros Yape/Plin</p>
+      </div>
+      <button class="btn-backup" onclick="exportarRespaldo()" title="Descargar copia local JSON">Respaldar</button>
+    </header>
+
+    <!-- Resumen instantáneo (sin scroll) -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Stock Libre Total</span>
+        <span class="kpi-val" id="kpi-stock">0 u.</span>
+        <span class="kpi-sub" id="kpi-lotes-alerta">0 lotes por vencer</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Por Cobrar (Yape/Plin)</span>
+        <span class="kpi-val" id="kpi-pendiente">S/ 0.00</span>
+        <span class="kpi-sub" id="kpi-cobrado">Cobrado: S/ 0.00</span>
+      </div>
+    </section>
+
+    <!-- Navegación en 3 pestañas -->
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="cambiarTab('venta', this)">+ Venta / Entrega</button>
+      <button class="tab-btn" onclick="cambiarTab('cobros', this)">Cobros (<span id="count-pend">0</span>)</button>
+      <button class="tab-btn" onclick="cambiarTab('lotes', this)">Lotes (250 u.)</button>
+    </nav>
+
+    <!-- VISTA 1: REGISTRO RÁPIDO DE PEDIDO / CONSIGNACIÓN -->
+    <section id="panel-venta" class="panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>Registrar Pedido o Entrega en Tienda</span>
+        </div>
+        <form id="form-movimiento" onsubmit="registrarMovimiento(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="mov-canal">Canal / Tienda</label>
+              <select id="mov-canal" required>
+                <option value="WhatsApp (Directo)">WhatsApp (Directo)</option>
+                <option value="Instagram (Directo)">Instagram (Directo)</option>
+                <option value="Tienda 01 - Miraflores">Tienda 01 - Miraflores</option>
+                <option value="Tienda 02 - San Isidro">Tienda 02 - San Isidro</option>
+                <option value="Tienda 03 - Barranco">Tienda 03 - Barranco</option>
+                <option value="Tienda 04 - Surco">Tienda 04 - Surco</option>
+                <option value="Tienda 05 - San Borja">Tienda 05 - San Borja</option>
+                <option value="Tienda 06 - La Molina">Tienda 06 - La Molina</option>
+                <option value="Tienda 07 - Magdalena">Tienda 07 - Magdalena</option>
+                <option value="Tienda 08 - Jesús María">Tienda 08 - Jesús María</option>
+                <option value="Tienda 09 - Pueblo Libre">Tienda 09 - Pueblo Libre</option>
+                <option value="Tienda 10 - Lince">Tienda 10 - Lince</option>
+                <option value="Tienda 11 - San Miguel">Tienda 11 - San Miguel</option>
+                <option value="Tienda 12 - Surquillo">Tienda 12 - Surquillo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mov-producto">Producto (Precio fijo)</label>
+              <select id="mov-producto" onchange="actualizarTotalPreview()" required></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="mov-lote">Lote (FEFO: vence antes)</label>
+              <select id="mov-lote" required></select>
+            </div>
+            <div class="form-group">
+              <label for="mov-cantidad">Unidades (barras)</label>
+              <input type="number" id="mov-cantidad" min="1" max="250" value="5" oninput="actualizarTotalPreview()" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="mov-cliente">Cliente / Nota rápida</label>
+              <input type="text" id="mov-cliente" placeholder="Ej. Camila / Reposición" />
+            </div>
+            <div class="form-group">
+              <label for="mov-estado">Estado Yape / Plin</label>
+              <select id="mov-estado">
+                <option value="Pendiente">Pendiente de cobro</option>
+                <option value="Pagado">Pagado (Yape/Plin)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="price-preview">
+            <span>Total calculado (precio fijo):</span>
+            <span id="preview-monto">S/ 35.00</span>
+          </div>
+
+          <button type="submit" class="btn-primary">Guardar Movimiento y Descontar Stock</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VISTA 2: LISTA DE PEDIDOS Y COBROS YAPE/PLIN -->
+    <section id="panel-cobros" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Pedidos y Liquidaciones</span>
+          <span style="font-size:0.74rem; color:var(--text-muted); font-weight:600;">Toca "Pendiente" para cobrar</span>
+        </div>
+        <div class="filter-bar">
+          <button class="chip active" onclick="setFiltroCobro('Pendiente', this)">Pendientes</button>
+          <button class="chip" onclick="setFiltroCobro('Pagado', this)">Pagados</button>
+          <button class="chip" onclick="setFiltroCobro('Todos', this)">Todos</button>
+          <select id="filtro-tienda" onchange="renderMovimientos()" style="padding:4px 8px; font-size:0.74rem; width:auto; flex:1;">
+            <option value="TODOS">Todos los canales/tiendas</option>
+          </select>
+        </div>
+        <div class="list-wrap" id="lista-movimientos"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: CONTROL DE LOTES DE 250 UNIDADES Y VENCIMIENTOS -->
+    <section id="panel-lotes" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Registrar Nuevo Lote Producido</span>
+        </div>
+        <form id="form-lote" onsubmit="registrarLote(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="lote-codigo">Código de Lote</label>
+              <input type="text" id="lote-codigo" placeholder="Ej. L-03" required />
+            </div>
+            <div class="form-group">
+              <label for="lote-sabor">Sabor del Lote</label>
+              <select id="lote-sabor">
+                <option value="Kiwicha & Cacao">Kiwicha & Cacao</option>
+                <option value="Quinua Original">Quinua Original</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="lote-unidades">Unidades producidas</label>
+              <input type="number" id="lote-unidades" value="250" min="1" max="1000" required />
+            </div>
+            <div class="form-group">
+              <label for="lote-vence">Fecha de vencimiento</label>
+              <input type="date" id="lote-vence" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">+ Agregar Lote al Inventario</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Stock Activo por Lote (Ordenado por vencimiento)</span>
+        </div>
+        <div class="list-wrap" id="lista-lotes"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =====================================================================
+    // PRECIOS FIJOS EN CÓDIGO (Sin base de datos externa)
+    // =====================================================================
+    const CATALOGO_FIJO = [
+      { id: "kc_unit", nombre: "Barra Kiwicha & Cacao (Unit.)", precioUnitario: 8.00, eqBarras: 1 },
+      { id: "qo_unit", nombre: "Barra Quinua Original (Unit.)", precioUnitario: 7.00, eqBarras: 1 },
+      { id: "kc_pack", nombre: "Pack x5 Kiwicha & Cacao", precioUnitario: 35.00, eqBarras: 5 },
+      { id: "qo_pack", nombre: "Pack x5 Quinua Original", precioUnitario: 30.00, eqBarras: 5 },
+      { id: "consig_unit", nombre: "Consignación Tienda (x Barra)", precioUnitario: 6.50, eqBarras: 1 }
+    ];
+
+    const STORAGE_KEY = "yura_snacks_mvp_v1_data";
+
+    // Datos iniciales de ejemplo para probar desde el primer segundo
+    function crearDatosIniciales() {
+      const hoy = new Date();
+      const fmtFecha = (dias) => {
+        const d = new Date(hoy);
+        d.setDate(d.getDate() + dias);
+        return d.toISOString().split("T")[0];
+      };
+
+      return {
+        lotes: [
+          { id: "L-01", sabor: "Kiwicha & Cacao", inicial: 250, disponible: 65, vence: fmtFecha(6) },
+          { id: "L-02", sabor: "Quinua Original", inicial: 250, disponible: 190, vence: fmtFecha(22) }
+        ],
+        movimientos: [
+          {
+            id: 101,
+            fecha: fmtFecha(-1),
+            canal: "Tienda 01 - Miraflores",
+            producto: "Consignación Tienda (x Barra)",
+            loteId: "L-01",
+            unidades: 20,
+            monto: 130.00,
+            cliente: "Liquidación semanal",
+            estado: "Pendiente"
+          },
+          {
+            id: 102,
+            fecha: fmtFecha(0),
+            canal: "WhatsApp (Directo)",
+            producto: "Pack x5 Kiwicha & Cacao",
+            loteId: "L-01",
+            unidades: 5,
+            monto: 35.00,
+            cliente: "Valeria R.",
+            estado: "Pendiente"
+          },
+          {
+            id: 103,
+            fecha: fmtFecha(0),
+            canal: "Instagram (Directo)",
+            producto: "Barra Kiwicha & Cacao (Unit.)",
+            loteId: "L-01",
+            unidades: 3,
+            monto: 24.00,
+            cliente: "Lucía M.",
+            estado: "Pagado"
+          }
+        ]
+      };
+    }
+
+    let state = cargarEstado();
+    let filtroCobroActual = "Pendiente";
+
+    function cargarEstado() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const init = crearDatosIniciales();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    }
+
+    function guardarEstado() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderTodo();
+    }
+
+    function mostrarToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function cambiarTab(tabId, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + tabId).classList.add("active");
+    }
+
+    function diasHastaVencer(fechaStr) {
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const [y, m, d] = fechaStr.split("-").map(Number);
+      const vence = new Date(y, m - 1, d);
+      return Math.round((vence - hoy) / (1000 * 60 * 60 * 24));
+    }
+
+    // Inicializar selects estáticos
+    function initSelects() {
+      const selProd = document.getElementById("mov-producto");
+      selProd.innerHTML = CATALOGO_FIJO.map(p =>
+        `<option value="${p.id}">${p.nombre} — S/ ${p.precioUnitario.toFixed(2)}</option>`
+      ).join("");
+
+      const selCanal = document.getElementById("mov-canal");
+      const selFiltroTienda = document.getElementById("filtro-tienda");
+      Array.from(selCanal.options).forEach(opt => {
+        const o = document.createElement("option");
+        o.value = opt.value;
+        o.textContent = opt.textContent;
+        selFiltroTienda.appendChild(o);
+      });
+
+      // Fecha sugerida de vencimiento (+25 días) en formulario de lote
+      const d = new Date();
+      d.setDate(d.getDate() + 25);
+      document.getElementById("lote-vence").value = d.toISOString().split("T")[0];
+      document.getElementById("lote-codigo").value = "L-0" + (state.lotes.length + 1);
+    }
+
+    function actualizarTotalPreview() {
+      const prodId = document.getElementById("mov-producto").value;
+      const prod = CATALOGO_FIJO.find(p => p.id === prodId) || CATALOGO_FIJO[0];
+      const cant = Math.max(0, Number(document.getElementById("mov-cantidad").value) || 0);
+      // Si elige pack, la cantidad ingresada son paquetes; mostramos total barras y soles
+      const totalSoles = cant * prod.precioUnitario;
+      const totalBarras = cant * prod.eqBarras;
+      document.getElementById("preview-monto").textContent =
+        `S/ ${totalSoles.toFixed(2)} (${totalBarras} u.)`;
+    }
+
+    function registrarMovimiento(e) {
+      e.preventDefault();
+      const canal = document.getElementById("mov-canal").value;
+      const prodId = document.getElementById("mov-producto").value;
+      const prod = CATALOGO_FIJO.find(p => p.id === prodId);
+      const loteId = document.getElementById("mov-lote").value;
+      const cantInput = Number(document.getElementById("mov-cantidad").value);
+      const cliente = document.getElementById("mov-cliente").value.trim() || "Sin detalle";
+      const estado = document.getElementById("mov-estado").value;
+
+      const barrasDescontar = cantInput * prod.eqBarras;
+      const lote = state.lotes.find(l => l.id === loteId);
+
+      if (!lote) {
+        mostrarToast("Selecciona un lote con stock");
+        return;
+      }
+      if (barrasDescontar > lote.disponible) {
+        mostrarToast(`Stock insuficiente en ${lote.id} (quedan ${lote.disponible} u.)`);
+        return;
+      }
+
+      lote.disponible -= barrasDescontar;
+      const hoyStr = new Date().toISOString().split("T")[0];
+
+      state.movimientos.unshift({
+        id: Date.now(),
+        fecha: hoyStr,
+        canal,
+        producto: prod.nombre,
+        loteId: lote.id,
+        unidades: barrasDescontar,
+        monto: Number((cantInput * prod.precioUnitario).toFixed(2)),
+        cliente,
+        estado
+      });
+
+      document.getElementById("mov-cliente").value = "";
+      guardarEstado();
+      mostrarToast("Movimiento registrado y stock actualizado");
+    }
+
+    function alternarEstadoCobro(movId) {
+      const mov = state.movimientos.find(m => m.id === movId);
+      if (!mov) return;
+      mov.estado = mov.estado === "Pendiente" ? "Pagado" : "Pendiente";
+      guardarEstado();
+      mostrarToast(mov.estado === "Pagado" ? "Marcado como PAGADO (Yape/Plin)" : "Marcado como PENDIENTE");
+    }
+
+    function setFiltroCobro(estado, btn) {
+      filtroCobroActual = estado;
+      document.querySelectorAll(".filter-bar .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderMovimientos();
+    }
+
+    function registrarLote(e) {
+      e.preventDefault();
+      const codigo = document.getElementById("lote-codigo").value.trim().toUpperCase();
+      const sabor = document.getElementById("lote-sabor").value;
+      const unidades = Number(document.getElementById("lote-unidades").value);
+      const vence = document.getElementById("lote-vence").value;
+
+      if (state.lotes.some(l => l.id === codigo)) {
+        mostrarToast("Ya existe un lote con ese código");
+        return;
+      }
+
+      state.lotes.push({
+        id: codigo,
+        sabor,
+        inicial: unidades,
+        disponible: unidades,
+        vence
+      });
+
+      document.getElementById("lote-codigo").value = "L-0" + (state.lotes.length + 1);
+      guardarEstado();
+      mostrarToast(`Lote ${codigo} (+${unidades} u.) agregado`);
+    }
+
+    function exportarRespaldo() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const fecha = new Date().toISOString().split("T")[0];
+      a.href = url;
+      a.download = `respaldo_yura_snacks_${fecha}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast("Respaldo descargado en tu dispositivo");
+    }
+
+    function renderKPIs() {
+      const stockTotal = state.lotes.reduce((acc, l) => acc + l.disponible, 0);
+      const lotesAlerta = state.lotes.filter(l => l.disponible > 0 && diasHastaVencer(l.vence) <= 7).length;
+
+      const pendientes = state.movimientos.filter(m => m.estado === "Pendiente");
+      const pagados = state.movimientos.filter(m => m.estado === "Pagado");
+
+      const montoPend = pendientes.reduce((acc, m) => acc + m.monto, 0);
+      const montoPag = pagados.reduce((acc, m) => acc + m.monto, 0);
+
+      document.getElementById("kpi-stock").textContent = `${stockTotal} u.`;
+      document.getElementById("kpi-lotes-alerta").textContent =
+        lotesAlerta > 0 ? `⚠ ${lotesAlerta} lote(s) vencen ≤ 7 días` : "Sin vencimientos próximos";
+      document.getElementById("kpi-pendiente").textContent = `S/ ${montoPend.toFixed(2)}`;
+      document.getElementById("kpi-cobrado").textContent = `Cobrado: S/ ${montoPag.toFixed(2)}`;
+      document.getElementById("count-pend").textContent = pendientes.length;
+    }
+
+    function renderLotes() {
+      // Ordenar lotes por fecha de vencimiento más próxima (FEFO)
+      const ordenados = [...state.lotes].sort((a, b) => a.vence.localeCompare(b.vence));
+
+      // Actualizar selector de lotes en formulario de venta
+      const selLote = document.getElementById("mov-lote");
+      const conStock = ordenados.filter(l => l.disponible > 0);
+      selLote.innerHTML = conStock.length
+        ? conStock.map(l => `<option value="${l.id}">${l.id} (${l.disponible} u. • vence ${l.vence})</option>`).join("")
+        : `<option value="">Sin stock disponible</option>`;
+
+      const cont = document.getElementById("lista-lotes");
+      if (!ordenados.length) {
+        cont.innerHTML = `<div class="empty-msg">Aún no hay lotes registrados.</div>`;
+        return;
+      }
+
+      cont.innerHTML = ordenados.map(l => {
+        const dias = diasHastaVencer(l.vence);
+        let badgeHtml = `<span class="badge badge-ok">${l.disponible} / ${l.inicial} u.</span>`;
+        if (l.disponible === 0) {
+          badgeHtml = `<span class="badge" style="background:#E5E7EB;color:#4B5563;">Agotado</span>`;
+        } else if (dias < 0) {
+          badgeHtml = `<span class="badge badge-danger">Vencido (${l.disponible} u.)</span>`;
+        } else if (dias <= 7) {
+          badgeHtml = `<span class="badge badge-warn">Vence en ${dias}d (${l.disponible} u.)</span>`;
+        }
+
+        return `
+          <div class="item-row">
+            <div class="item-main">
+              <span class="item-title">${l.id} • ${l.sabor}</span>
+              <span class="item-meta">Vence: ${l.vence} (${dias >= 0 ? "en " + dias + " días" : "vencido"})</span>
+            </div>
+            ${badgeHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMovimientos() {
+      const tiendaFiltro = document.getElementById("filtro-tienda").value;
+      const filtrados = state.movimientos.filter(m => {
+        const okEstado = filtroCobroActual === "Todos" || m.estado === filtroCobroActual;
+        const okTienda = tiendaFiltro === "TODOS" || m.canal === tiendaFiltro;
+        return okEstado && okTienda;
+      });
+
+      const cont = document.getElementById("lista-movimientos");
+      if (!filtrados.length) {
+        cont.innerHTML = `<div class="empty-msg">No hay movimientos en este filtro.</div>`;
+        return;
+      }
+
+      cont.innerHTML = filtrados.map(m => {
+        const badgeClass = m.estado === "Pagado" ? "badge-ok" : "badge-warn";
+        return `
+          <div class="item-row">
+            <div class="item-main">
+              <span class="item-title">${m.canal} • S/ ${m.monto.toFixed(2)}</span>
+              <span class="item-meta">${m.unidades} u. (${m.loteId}) • ${m.cliente} • ${m.fecha}</span>
+            </div>
+            <button class="badge ${badgeClass}" onclick="alternarEstadoCobro(${m.id})" title="Cambiar estado de pago">
+              ${m.estado}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTodo() {
+      renderKPIs();
+      renderLotes();
+      renderMovimientos();
+      actualizarTotalPreview();
+    }
+
+    initSelects();
+    renderTodo();
+  </script>
+</body>
+</html>
